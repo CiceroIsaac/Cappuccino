@@ -70,7 +70,9 @@ int main(void) {
     int qtdPecas = calcularQuantidadeDePecas(qtdLinhas, qtdColunas, qtdJogadores);
     int qtdDescartadas = calcularQuantidadeDeDescartes(qtdLinhas, qtdColunas, qtdJogadores);
 
-    printf("Para %d jogadores, %d linhas e %d colunas, teremos %d pecas p/ cada player e descartaremos %d pecas", qtdJogadores, qtdLinhas, qtdColunas, qtdPecas, qtdDescartadas);
+    char *plural = qtdDescartadas == 1 ? "peca" : "pecas";
+
+    printf("Para %d jogadores, %d linhas e %d colunas, teremos %d pecas p/ cada player e descartaremos %d %s", qtdJogadores, qtdLinhas, qtdColunas, qtdPecas, qtdDescartadas, plural);
 
     return 0;
 }
