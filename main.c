@@ -7,14 +7,21 @@
 #define MIN_PLAYERS 2
 #define MAX_PLAYERS 4
 
-//caso tenhamos um número par de jogadores, para o tabuleiro mínimo teríamos que descartar a peça do meio
-//afim de manter condições iguais para os players, caso tenhamos uma quantidade ímpar usamos o tabuleiro completo
+//DISTRIBUIÇÃO DAS PEÇAS
+//o tabuleiro não precisa ser quadrado (pode ser 3x4, 4x5...), mas todos os jogadores recebem a mesma quantidade de peças
+//peças por jogador = (linhas * colunas) / jogadores
+//peças descartadas = (linhas * colunas) % jogadores  -> no máximo (jogadores - 1)
+//ex.: 3x3 com 2 jogadores -> 4 peças cada e 1 descartada | 3x4 com 4 jogadores -> 3 peças cada e nenhuma descartada
 
-//tamanho não precisa ser exato 3x3 ou 4x4, podemos ter um 3x4 mas sempre precisamos distribuir as peças igualmente pra todos os jogadores
-//excluir sempre que não for necessário as peças do meio o extremidade da diagonal direita cima, direita baixo, esquerda cima, esquerda baixo
+//ONDE DESCARTAR (regra do professor)
+//se o tabuleiro tiver um meio perfeito, descartamos a casa do meio
+//se não tiver, descartamos das extremidades (cantos): esquerda cima, direita cima, esquerda baixo, direita baixo
+//a casa descartada precisa ser liberada da memória (free)
 
-//cada player só pode mexer nas suas respectivas peças, seria interessante se eu validasse cada peça como um char
-//já que o c inviabiliza o uso de cores sem determinada complexidade
+//JOGADORES
+//cada jogador só pode mexer nas pilhas que tenham a sua peça no topo
+//a peça guarda o dono como int (1 a 4) e só vira símbolo na hora de mostrar o tabuleiro,
+//já que usar cores no console em C exige mais complexidade
 
 //PLAYER 1 = W
 //PLAYER 2 = O
@@ -26,8 +33,14 @@ int defineQuantidade(int min, int max, const char *pergunta) {
     int quantidade;
 
     do {
-        printf("%s", pergunta);
+        //a pergunta vem de fora, e a faixa é montada aqui com os próprios min e max,
+        //assim o texto nunca fica diferente dos #define
+        printf("%s (entre %d e %d): ", pergunta, min, max);
         scanf("%d", &quantidade);
+
+        if (quantidade < min || quantidade > max) {
+            printf("Valor invalido! Digite um numero entre %d e %d.\n", min, max);
+        }
 
     } while (quantidade < min || quantidade > max);
 
@@ -35,28 +48,29 @@ int defineQuantidade(int min, int max, const char *pergunta) {
 
 }
 
-int calculaQuantidadeDePecas(int qtdJogadores, int qtdColunas, int qtdLinhas) {
+int calcularQuantidadeDePecas(int qtdLinhas, int qtdColunas, int qtdJogadores) {
 
-    int quantidadePecasPorJogador, tabuleiroTamanho;
+    return qtdLinhas * qtdColunas / qtdJogadores;
 
-    tabuleiroTamanho = qtdLinhas * qtdColunas;
+}
+int calcularQuantidadeDeDescartes(int qtdLinhas, int qtdColunas, int qtdJogadores) {
 
-    if () {
+    return qtdLinhas * qtdColunas % qtdJogadores;
 
-    }
-
-
-    return quantidadePecasPorJogador;
 }
 
 int main(void) {
 
-    //primeiro vamos precisar de uma função que defina o tamanho do nosso tabuleiro
+    //lê a configuração do jogo e calcula a distribuição das peças
 
-    int qtdLinhas = defineQuantidade(MIN_LADO, MAX_LADO, "Quantidade de linhas: ");
-    int qtdColunas = defineQuantidade(MIN_LADO, MAX_LADO, "Quantidade de colunas: ");
-    int qtdJogadores = defineQuantidade(MIN_PLAYERS, MAX_PLAYERS, "Quantidade de jogadores: ");
+    int qtdLinhas = defineQuantidade(MIN_LADO, MAX_LADO, "Quantas linhas vai ter o tabuleiro");
+    int qtdColunas = defineQuantidade(MIN_LADO, MAX_LADO, "Quantas colunas vai ter o tabuleiro");
+    int qtdJogadores = defineQuantidade(MIN_PLAYERS, MAX_PLAYERS, "Quantas pessoas vao jogar");
 
+    int qtdPecas = calcularQuantidadeDePecas(qtdLinhas, qtdColunas, qtdJogadores);
+    int qtdDescartadas = calcularQuantidadeDeDescartes(qtdLinhas, qtdColunas, qtdJogadores);
+
+    printf("Para %d jogadores, %d linhas e %d colunas, teremos %d pecas p/ cada player e descartaremos %d pecas", qtdJogadores, qtdLinhas, qtdColunas, qtdPecas, qtdDescartadas);
 
     return 0;
 }
