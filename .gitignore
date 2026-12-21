@@ -1,0 +1,8 @@
+# Pastas de build do CLion/CMake
+cmake-build-*/
+
+# Executáveis gerados
+*.exe
+
+# Configurações pessoais do CLion
+.idea/
