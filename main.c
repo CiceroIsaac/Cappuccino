@@ -28,6 +28,84 @@
 //PLAYER 3 = X
 //PLAYER 4 = H
 
+typedef struct {
+
+    int **casas;
+    int linhas;
+    int colunas;
+
+} Tabuleiro;
+
+//MISSÃO 2: escrever aqui a criarTabuleiro e a destruirTabuleiro
+
+Tabuleiro *criarTabuleiro(int linhas, int colunas) {
+
+    //verificar se é possivel criar o tabuleiro atraves dos parametros da funcao
+    if (linhas <= 0 || colunas <= 0) {
+        return NULL;
+    }
+
+    //mallocar pra um tabuleiro t, um tamanho que comporte ele
+    Tabuleiro *t = malloc(sizeof(Tabuleiro));
+
+    if (t == NULL) {
+        return NULL;
+    }
+
+    //passar linhas e colunas como parametro
+    t->linhas = linhas;
+    t->colunas = colunas;
+
+    //aloco em casas setas que vão apontar para as linhas correspondentes
+    t->casas = malloc(linhas * sizeof(int *));
+
+    //verificar se temos casas nulas por erro de alocação ou espaço na memória pra saber se será necessário liberar
+    if (t->casas == NULL) {
+        free(t);
+        return NULL;
+    }
+
+    //comeca a preencher as casas da matriz em linhas e colunas
+    for (int i = 0; i < linhas; i++) {
+        //t->casas identifica um ponteiro que aponta para as casas dentro de uma struct tabuleiro
+        //estamos reservado em cada casa enquanto todas as linhas não tiverem sido preenchidadas um espaço para n colunas
+        t->casas[i] = malloc(colunas * sizeof(int));
+
+        //verifica se alocação deu errado, se tiver dado libera a estrutura e por todas as linhas que foram preenchidas antes e
+        //em seguida libera a própria struct retornando nulo
+        if (t->casas[i] == NULL) {
+            for (int j = 0; j < i; j++) {
+                free(t->casas[j]);
+            }
+            free(t->casas);
+            free(t);
+            return NULL;
+
+        }
+
+        for (int k = 0; k < colunas; k++) {
+            t->casas[i][k] = 0;
+        }
+
+    }
+
+    return t;
+}
+
+void destruirTabuleiro(Tabuleiro *t) {
+
+    if (t == NULL) {
+        return;
+    }
+
+    for (int i = 0; i < t->linhas; i++) {
+        free(t->casas[i]);
+    }
+    free(t->casas);
+    free(t);
+
+}
+
 int defineQuantidade(int min, int max, const char *pergunta) {
 
     int quantidade;
@@ -48,14 +126,14 @@ int defineQuantidade(int min, int max, const char *pergunta) {
 
 }
 
-int calcularQuantidadeDePecas(int qtdLinhas, int qtdColunas, int qtdJogadores) {
+int calcularQuantidadeDePecas(int linhas, int colunas, int jogadores) {
 
-    return qtdLinhas * qtdColunas / qtdJogadores;
+    return linhas * colunas / jogadores;
 
 }
-int calcularQuantidadeDeDescartes(int qtdLinhas, int qtdColunas, int qtdJogadores) {
+int calcularQuantidadeDeDescartes(int linhas, int colunas, int jogadores) {
 
-    return qtdLinhas * qtdColunas % qtdJogadores;
+    return linhas * colunas % jogadores;
 
 }
 
@@ -63,16 +141,36 @@ int main(void) {
 
     //lê a configuração do jogo e calcula a distribuição das peças
 
-    int qtdLinhas = defineQuantidade(MIN_LADO, MAX_LADO, "Quantas linhas vai ter o tabuleiro");
-    int qtdColunas = defineQuantidade(MIN_LADO, MAX_LADO, "Quantas colunas vai ter o tabuleiro");
-    int qtdJogadores = defineQuantidade(MIN_PLAYERS, MAX_PLAYERS, "Quantas pessoas vao jogar");
+    int linhas = defineQuantidade(MIN_LADO, MAX_LADO, "Quantas linhas vai ter o tabuleiro");
+    int colunas = defineQuantidade(MIN_LADO, MAX_LADO, "Quantas colunas vai ter o tabuleiro");
+    int jogadores = defineQuantidade(MIN_PLAYERS, MAX_PLAYERS, "Quantas pessoas vao jogar");
 
-    int qtdPecas = calcularQuantidadeDePecas(qtdLinhas, qtdColunas, qtdJogadores);
-    int qtdDescartadas = calcularQuantidadeDeDescartes(qtdLinhas, qtdColunas, qtdJogadores);
+    int qtdPecas = calcularQuantidadeDePecas(linhas, colunas, jogadores);
+    int qtdDescartadas = calcularQuantidadeDeDescartes(linhas, colunas, jogadores);
 
-    char *plural = qtdDescartadas == 1 ? "peca" : "pecas";
+    const char *plural = qtdDescartadas == 1 ? "peca" : "pecas";
 
-    printf("Para %d jogadores, %d linhas e %d colunas, teremos %d pecas p/ cada player e descartaremos %d %s", qtdJogadores, qtdLinhas, qtdColunas, qtdPecas, qtdDescartadas, plural);
+    printf("Para %d jogadores, %d linhas e %d colunas, teremos %d pecas p/ cada player e descartaremos %d %s\n", jogadores, linhas, colunas , qtdPecas, qtdDescartadas, plural);
+
+    Tabuleiro *tabuleiro = criarTabuleiro(linhas, colunas);
+
+    //se a criação falhou, avisa e encerra: não existe tabuleiro para usar
+    if (tabuleiro == NULL) {
+        printf("Erro: nao foi possivel criar o tabuleiro.\n");
+        return 1;
+    }
+
+    //cada volta do i imprime uma linha do tabuleiro
+    for (int i = 0; i < tabuleiro->linhas; i++) {
+        for (int j = 0; j < tabuleiro->colunas; j++) {
+            printf("%d ", tabuleiro->casas[i][j]);
+        }
+        printf("\n"); //terminou a linha i, pula para a de baixo
+    }
+
+    destruirTabuleiro(tabuleiro);
+
+    tabuleiro = NULL;
 
     return 0;
 }
