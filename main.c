@@ -23,10 +23,10 @@
 //a peça guarda o dono como int (1 a 4) e só vira símbolo na hora de mostrar o tabuleiro,
 //já que usar cores no console em C exige mais complexidade
 
-//PLAYER 1 = W
-//PLAYER 2 = O
-//PLAYER 3 = X
-//PLAYER 4 = H
+//PLAYER 1 = O
+//PLAYER 2 = X
+//PLAYER 3 = @
+//PLAYER 4 = #
 
 typedef struct {
 
@@ -83,13 +83,48 @@ Tabuleiro *criarTabuleiro(int linhas, int colunas) {
 
         }
 
-        for (int k = 0; k < colunas; k++) {
+        for (int k = 0; k < t->colunas; k++) {
             t->casas[i][k] = 0;
         }
+
 
     }
 
     return t;
+}
+
+void exibeTabuleiro(Tabuleiro *t){
+
+    if (t == NULL) {
+        return;
+    }
+
+    //                  0    1    2    3    4
+    char simbolos[] = {'.', 'O', 'X', '@', '#'};
+
+    //cada volta do i imprime uma linha do tabuleiro
+    for (int i = 0; i < t->linhas; i++) {
+        for (int j = 0; j < t->colunas; j++) {
+            printf("%c ", simbolos[t->casas[i][j]]);
+        }
+        printf("\n"); //terminou a linha i, pula para a de baixo
+    }
+
+}
+
+void distribuirPecas(Tabuleiro *t, int qtdPecas, int qtdJogadores) {
+
+    int k = 0;
+
+    for (int i = 0; i < t->linhas; i++) {
+        for (int j = 0; j < t->colunas; j++) {
+            if (k < qtdPecas * qtdJogadores) {
+                t->casas[i][j] = k / qtdPecas + 1;
+            }
+            k++;
+        }
+    }
+
 }
 
 void destruirTabuleiro(Tabuleiro *t) {
@@ -158,14 +193,9 @@ int main(void) {
     if (tabuleiro == NULL) {
         printf("Erro: nao foi possivel criar o tabuleiro.\n");
         return 1;
-    }
-
-    //cada volta do i imprime uma linha do tabuleiro
-    for (int i = 0; i < tabuleiro->linhas; i++) {
-        for (int j = 0; j < tabuleiro->colunas; j++) {
-            printf("%d ", tabuleiro->casas[i][j]);
-        }
-        printf("\n"); //terminou a linha i, pula para a de baixo
+    } else {
+        distribuirPecas(tabuleiro, qtdPecas, jogadores);
+        exibeTabuleiro(tabuleiro);
     }
 
     destruirTabuleiro(tabuleiro);
