@@ -7,4 +7,6 @@ include_directories(.)
 
 # Quando criar novos arquivos (tabuleiro.c, pilha.c...), adicione-os aqui.
 add_executable(JogoDasPilhas
-        main.c)
+        main.c
+        tabuleiro.c
+)
