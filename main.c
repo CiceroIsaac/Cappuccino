@@ -119,24 +119,21 @@ int existeMeioPerfeito(Tabuleiro *t) {
 
 }
 
-void posicionaDescartes(Tabuleiro *t, int totalPecas, int jogadores) {
+void trocaCasas(Tabuleiro *t, int lin1, int lin2, int col1, int col2) {
 
-    if (t == NULL || totalPecas % jogadores == 0) return;
+    int aux = t->casas[lin1][col1];
+    t->casas[lin1][col1] = t->casas[lin2][~col2];
+    t->casas[lin2][col2] = aux;
 
-    if (existeMeioPerfeito(t) && totalPecas % jogadores == 1) {
+}
 
-        int midLine = t->linhas / 2, midCol = t->colunas / 2, aux = 0;
+void posicionaDescartes(Tabuleiro *t, int qtdDescartes) {
 
-        for (int i = 0; i < t->linhas; i++) {
-            for (int j = 0; j < t->colunas; j++) {
-                if (i == midLine && j == midCol) {
-                    aux = t->casas[i][j];
-                }
-            }
-        }
+    if (t == NULL || qtdDescartes == 0) return;
 
-        t->casas[midLine][midCol] = t->casas[t->linhas - 1][t->colunas - 1];
-        t->casas[t->linhas - 1][t->colunas - 1] = aux;
+    if (existeMeioPerfeito(t) && qtdDescartes == 1) {
+        //                lin 1              lin 2              col1                 col 2
+        trocaCasas(t, t->linhas / 2, t->linhas - 1, t->colunas / 2, t->linhas - 1);
 
     }
     //Nao existe meio perfeito implica que ou linha é par, ou coluna é par, ou os dois, nesse caso removo os cantos
@@ -153,16 +150,16 @@ void posicionaDescartes(Tabuleiro *t, int totalPecas, int jogadores) {
                 t->casas[i][j] = 0;
                 j++;
                 while (j < t->colunas - 1) {
-                    if (k < (totalPecas - 1) * jogadores) {
-                        t->casas[i][j] = k / (totalPecas - 1) + 1;
+                    if (k < totalPecas * jogadores) {
+                        t->casas[i][j] = k / totalPecas + 1;
                     }
                     k++; j ++;
                 }
             }
             else {
                 for (int j = 0; j < t->colunas; j++) {
-                    if (k < (totalPecas - 1) * jogadores) {
-                        t->casas[i][j] = k / (totalPecas - 1) + 1;
+                    if (k < totalPecas * jogadores) {
+                        t->casas[i][j] = k / totalPecas + 1;
                     }
                     k++;
                 }
@@ -287,9 +284,13 @@ int main(void) {
         printf("Erro: nao foi possivel criar o tabuleiro.\n");
         return 1;
     }
+    if (!existeMeioPerfeito(tabuleiro) && qtdDescartadas > 0) {
+        qtdPecas--;
+    }
+
     distribuirPecas(tabuleiro, qtdPecas, jogadores);
-    posicionaDescartes(tabuleiro, qtdPecas, jogadores);
     embaralha(tabuleiro, qtdPecas*jogadores);
+    posicionaDescartes(tabuleiro, qtdDescartadas);
     exibeTabuleiro(tabuleiro);
 
     destruirTabuleiro(tabuleiro);
