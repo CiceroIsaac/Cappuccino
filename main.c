@@ -109,6 +109,71 @@ void distribuirPecas(Tabuleiro *t, int qtdPecas, int qtdJogadores) {
 
 }
 
+int existeMeioPerfeito(Tabuleiro *t) {
+
+    if (t->linhas * t->colunas % 2 != 0) {
+        return 1;
+    }
+    return 0;
+
+
+}
+
+void posicionaDescartes(Tabuleiro *t, int totalPecas, int jogadores) {
+
+    if (t == NULL || totalPecas % jogadores == 0) return;
+
+    if (existeMeioPerfeito(t) && totalPecas % jogadores == 1) {
+
+        int midLine = t->linhas / 2, midCol = t->colunas / 2, aux = 0;
+
+        for (int i = 0; i < t->linhas; i++) {
+            for (int j = 0; j < t->colunas; j++) {
+                if (i == midLine && j == midCol) {
+                    aux = t->casas[i][j];
+                }
+            }
+        }
+
+        t->casas[midLine][midCol] = t->casas[t->linhas - 1][t->colunas - 1];
+        t->casas[t->linhas - 1][t->colunas - 1] = aux;
+
+    }
+    //Nao existe meio perfeito implica que ou linha é par, ou coluna é par, ou os dois, nesse caso removo os cantos
+    else {
+
+        int k = 0;
+
+        for (int i = 0; i < t->linhas; i++) {
+            if (i == 0 || i == t->linhas - 1) {
+                int j = 0;
+                if (i != 0) {
+                    j = t->colunas - 1;
+                }
+                t->casas[i][j] = 0;
+                j++;
+                while (j < t->colunas - 1) {
+                    if (k < (totalPecas - 1) * jogadores) {
+                        t->casas[i][j] = k / (totalPecas - 1) + 1;
+                    }
+                    k++; j ++;
+                }
+            }
+            else {
+                for (int j = 0; j < t->colunas; j++) {
+                    if (k < (totalPecas - 1) * jogadores) {
+                        t->casas[i][j] = k / (totalPecas - 1) + 1;
+                    }
+                    k++;
+                }
+            }
+        }
+
+    }
+
+
+}
+
 void embaralha(Tabuleiro *t, int totalPecas) {
 
     //começa na última peça (totalPecas - 1, porque a contagem começa no 0) e vai descendo
@@ -221,11 +286,11 @@ int main(void) {
     if (tabuleiro == NULL) {
         printf("Erro: nao foi possivel criar o tabuleiro.\n");
         return 1;
-    } else {
-        distribuirPecas(tabuleiro, qtdPecas, jogadores);
-        embaralha(tabuleiro, qtdPecas*jogadores);
-        exibeTabuleiro(tabuleiro);
     }
+    distribuirPecas(tabuleiro, qtdPecas, jogadores);
+    posicionaDescartes(tabuleiro, qtdPecas, jogadores);
+    embaralha(tabuleiro, qtdPecas*jogadores);
+    exibeTabuleiro(tabuleiro);
 
     destruirTabuleiro(tabuleiro);
 
