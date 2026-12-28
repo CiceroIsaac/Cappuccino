@@ -122,7 +122,7 @@ int existeMeioPerfeito(Tabuleiro *t) {
 void trocaCasas(Tabuleiro *t, int lin1, int lin2, int col1, int col2) {
 
     int aux = t->casas[lin1][col1];
-    t->casas[lin1][col1] = t->casas[lin2][~col2];
+    t->casas[lin1][col1] = t->casas[lin2][col2];
     t->casas[lin2][col2] = aux;
 
 }
@@ -131,41 +131,21 @@ void posicionaDescartes(Tabuleiro *t, int qtdDescartes) {
 
     if (t == NULL || qtdDescartes == 0) return;
 
-    if (existeMeioPerfeito(t) && qtdDescartes == 1) {
-        //                lin 1              lin 2              col1                 col 2
-        trocaCasas(t, t->linhas / 2, t->linhas - 1, t->colunas / 2, t->linhas - 1);
+    int ultimaLinha = t->linhas - 1, ultimaColuna = t->colunas - 1;
 
+    if (existeMeioPerfeito(t) && qtdDescartes == 1) {
+        trocaCasas(t, t->linhas / 2, ultimaLinha, t->colunas / 2, ultimaColuna);
     }
-    //Nao existe meio perfeito implica que ou linha é par, ou coluna é par, ou os dois, nesse caso removo os cantos
+
+    //sem meio perfeito: os vazios estão no fim, então cada canto troca com um deles
     else {
 
-        int k = 0;
+        //o canto de baixo à direita já é o último vazio, faltam três
+        trocaCasas(t, 0, ultimaLinha, 0, ultimaColuna - 1);    //cima esquerda
+        trocaCasas(t, 0, ultimaLinha, ultimaColuna, ultimaColuna - 2); //cima direita
 
-        for (int i = 0; i < t->linhas; i++) {
-            if (i == 0 || i == t->linhas - 1) {
-                int j = 0;
-                if (i != 0) {
-                    j = t->colunas - 1;
-                }
-                t->casas[i][j] = 0;
-                j++;
-                while (j < t->colunas - 1) {
-                    if (k < totalPecas * jogadores) {
-                        t->casas[i][j] = k / totalPecas + 1;
-                    }
-                    k++; j ++;
-                }
-            }
-            else {
-                for (int j = 0; j < t->colunas; j++) {
-                    if (k < totalPecas * jogadores) {
-                        t->casas[i][j] = k / totalPecas + 1;
-                    }
-                    k++;
-                }
-            }
-        }
-
+        int pos = t->linhas * t->colunas - 4;
+        trocaCasas(t, ultimaLinha, pos / t->colunas, 0, pos % t->colunas);
     }
 
 
