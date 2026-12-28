@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 
 #define MIN_LADO 3
 #define MAX_LADO 10
@@ -93,6 +94,46 @@ Tabuleiro *criarTabuleiro(int linhas, int colunas) {
     return t;
 }
 
+void distribuirPecas(Tabuleiro *t, int qtdPecas, int qtdJogadores) {
+
+    int k = 0;
+
+    for (int i = 0; i < t->linhas; i++) {
+        for (int j = 0; j < t->colunas; j++) {
+            if (k < qtdPecas * qtdJogadores) {
+                t->casas[i][j] = (k / qtdPecas) + 1;
+            }
+            k++;
+        }
+    }
+
+}
+
+void embaralha(Tabuleiro *t, int totalPecas) {
+
+    //começa na última peça (totalPecas - 1, porque a contagem começa no 0) e vai descendo
+    for (int i = totalPecas - 1; i > 0; i--) {
+
+        //sorteia uma posição de 0 até i. É i + 1 porque o resto da divisão nunca chega no próprio divisor
+        int s = rand() % (i + 1);
+
+        //transforma a posição i em linha e coluna
+        int linhaI = i / t->colunas;
+        int colunaI = i % t->colunas;
+
+        //faz o mesmo com a posição sorteada
+        int linhaS = s / t->colunas;
+        int colunaS = s % t->colunas;
+
+        //troca as duas peças de lugar, guardando uma delas na auxiliar para não perder o valor
+        int aux = t->casas[linhaI][colunaI];
+        t->casas[linhaI][colunaI] = t->casas[linhaS][colunaS];
+        t->casas[linhaS][colunaS] = aux;
+
+    }
+
+}
+
 void exibeTabuleiro(Tabuleiro *t){
 
     if (t == NULL) {
@@ -108,21 +149,6 @@ void exibeTabuleiro(Tabuleiro *t){
             printf("%c ", simbolos[t->casas[i][j]]);
         }
         printf("\n"); //terminou a linha i, pula para a de baixo
-    }
-
-}
-
-void distribuirPecas(Tabuleiro *t, int qtdPecas, int qtdJogadores) {
-
-    int k = 0;
-
-    for (int i = 0; i < t->linhas; i++) {
-        for (int j = 0; j < t->colunas; j++) {
-            if (k < qtdPecas * qtdJogadores) {
-                t->casas[i][j] = k / qtdPecas + 1;
-            }
-            k++;
-        }
     }
 
 }
@@ -176,6 +202,8 @@ int main(void) {
 
     //lê a configuração do jogo e calcula a distribuição das peças
 
+    srand(time(NULL));
+
     int linhas = defineQuantidade(MIN_LADO, MAX_LADO, "Quantas linhas vai ter o tabuleiro");
     int colunas = defineQuantidade(MIN_LADO, MAX_LADO, "Quantas colunas vai ter o tabuleiro");
     int jogadores = defineQuantidade(MIN_PLAYERS, MAX_PLAYERS, "Quantas pessoas vao jogar");
@@ -195,6 +223,7 @@ int main(void) {
         return 1;
     } else {
         distribuirPecas(tabuleiro, qtdPecas, jogadores);
+        embaralha(tabuleiro, qtdPecas*jogadores);
         exibeTabuleiro(tabuleiro);
     }
 
