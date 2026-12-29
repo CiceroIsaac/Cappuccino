@@ -9,4 +9,5 @@ include_directories(.)
 add_executable(JogoDasPilhas
         main.c
         tabuleiro.c
+        pilha.c
 )
