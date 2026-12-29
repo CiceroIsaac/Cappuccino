@@ -1,17 +1,17 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
-#include <limits.h>
 #include "tabuleiro.h"
 
-//o lado não tem máximo; menor que 3 não dá jogo e não sobra espaço para trocar os cantos
+//menor que 3 não sobra espaço para trocar os cantos
 #define MIN_LADO 3
+#define MAX_LADO 15
 
 #define MIN_PLAYERS 2
 #define MAX_PLAYERS 4
 
 //DISTRIBUIÇÃO DAS PEÇAS
-//o tabuleiro é sempre quadrado (3x3, 4x4, 5x5... sem tamanho máximo), e todos os jogadores recebem a mesma quantidade de peças
+//o tabuleiro é sempre quadrado (3x3, 4x4, 5x5... até 15x15), e todos os jogadores recebem a mesma quantidade de peças
 //peças por jogador = (lado * lado) / jogadores
 //sobra = (lado * lado) % jogadores  -> num tabuleiro quadrado, a sobra é sempre 0 ou 1
 //ex.: 3x3 com 2 jogadores -> 4 peças cada e o meio vazio | 4x4 com 4 jogadores -> 4 peças cada e nenhum vazio
@@ -52,30 +52,6 @@ int defineQuantidade(int min, int max, const char *pergunta) {
 
 }
 
-//igual à defineQuantidade, mas só com mínimo
-int defineLado(int min) {
-
-    int lado;
-
-    do {
-        printf("Qual vai ser o lado do tabuleiro (no minimo %d): ", min);
-        scanf("%d", &lado);
-
-        if (lado < min) {
-            printf("Valor invalido! Digite um numero a partir de %d.\n", min);
-        }
-        //INT_MAX é o maior número que cabe num int: acima disso, a conta lado * lado daria errado
-        else if (lado > INT_MAX / lado) {
-            printf("Esse tabuleiro e grande demais para o computador, tente um menor.\n");
-            lado = 0; //volta para a pergunta
-        }
-
-    } while (lado < min);
-
-    return lado;
-
-}
-
 int calcularQuantidadeDePecas(int linhas, int colunas, int jogadores) {
 
     return linhas * colunas / jogadores;
@@ -94,7 +70,7 @@ int main(void) {
     srand(time(NULL));
 
     //o tabuleiro é quadrado: um número só serve para as linhas e para as colunas
-    int lado = defineLado(MIN_LADO);
+    int lado = defineQuantidade(MIN_LADO, MAX_LADO, "Qual vai ser o lado do tabuleiro");
     int jogadores = defineQuantidade(MIN_PLAYERS, MAX_PLAYERS, "Quantas pessoas vao jogar");
 
     int qtdPecas = calcularQuantidadeDePecas(lado, lado, jogadores);
