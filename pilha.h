@@ -1,4 +1,4 @@
-//maior tabuleiro: 10x10 = 100 peças, que no pior caso ficam todas numa pilha só
+//provisório: 100 só cobre até o 10x10. Como o tabuleiro não tem mais máximo, a pilha vai virar dinâmica
 #define MAX 100
 
 typedef struct pilha Pilha;

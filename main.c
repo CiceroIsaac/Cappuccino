@@ -1,23 +1,25 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
+#include <limits.h>
 #include "tabuleiro.h"
 
+//o lado não tem máximo; menor que 3 não dá jogo e não sobra espaço para trocar os cantos
 #define MIN_LADO 3
-#define MAX_LADO 10
 
 #define MIN_PLAYERS 2
 #define MAX_PLAYERS 4
 
 //DISTRIBUIÇÃO DAS PEÇAS
-//o tabuleiro não precisa ser quadrado (pode ser 3x4, 4x5...), mas todos os jogadores recebem a mesma quantidade de peças
-//peças por jogador = (linhas * colunas) / jogadores
-//peças descartadas = (linhas * colunas) % jogadores  -> no máximo (jogadores - 1)
-//ex.: 3x3 com 2 jogadores -> 4 peças cada e 1 descartada | 3x4 com 4 jogadores -> 3 peças cada e nenhuma descartada
+//o tabuleiro é sempre quadrado (3x3, 4x4, 5x5... sem tamanho máximo), e todos os jogadores recebem a mesma quantidade de peças
+//peças por jogador = (lado * lado) / jogadores
+//sobra = (lado * lado) % jogadores  -> num tabuleiro quadrado, a sobra é sempre 0 ou 1
+//ex.: 3x3 com 2 jogadores -> 4 peças cada e o meio vazio | 4x4 com 4 jogadores -> 4 peças cada e nenhum vazio
 
 //ONDE DESCARTAR (regra do professor)
-//se o tabuleiro tiver um meio perfeito, descartamos a casa do meio
-//se não tiver, descartamos das extremidades (cantos): esquerda cima, direita cima, esquerda baixo, direita baixo
+//lado ímpar: existe um meio perfeito, então descartamos a casa do meio
+//lado par: não existe meio, então descartamos os 4 cantos e cada jogador fica com uma peça a menos
+//ex.: 4x4 com 3 jogadores -> 4 peças cada e os 4 cantos vazios
 //a casa descartada precisa ser liberada da memória (free)
 
 //JOGADORES
@@ -50,6 +52,30 @@ int defineQuantidade(int min, int max, const char *pergunta) {
 
 }
 
+//igual à defineQuantidade, mas só com mínimo
+int defineLado(int min) {
+
+    int lado;
+
+    do {
+        printf("Qual vai ser o lado do tabuleiro (no minimo %d): ", min);
+        scanf("%d", &lado);
+
+        if (lado < min) {
+            printf("Valor invalido! Digite um numero a partir de %d.\n", min);
+        }
+        //INT_MAX é o maior número que cabe num int: acima disso, a conta lado * lado daria errado
+        else if (lado > INT_MAX / lado) {
+            printf("Esse tabuleiro e grande demais para o computador, tente um menor.\n");
+            lado = 0; //volta para a pergunta
+        }
+
+    } while (lado < min);
+
+    return lado;
+
+}
+
 int calcularQuantidadeDePecas(int linhas, int colunas, int jogadores) {
 
     return linhas * colunas / jogadores;
@@ -67,14 +93,14 @@ int main(void) {
 
     srand(time(NULL));
 
-    int linhas = defineQuantidade(MIN_LADO, MAX_LADO, "Quantas linhas vai ter o tabuleiro");
-    int colunas = defineQuantidade(MIN_LADO, MAX_LADO, "Quantas colunas vai ter o tabuleiro");
+    //o tabuleiro é quadrado: um número só serve para as linhas e para as colunas
+    int lado = defineLado(MIN_LADO);
     int jogadores = defineQuantidade(MIN_PLAYERS, MAX_PLAYERS, "Quantas pessoas vao jogar");
 
-    int qtdPecas = calcularQuantidadeDePecas(linhas, colunas, jogadores);
-    int qtdDescartadas = calcularQuantidadeDeDescartes(linhas, colunas, jogadores);
+    int qtdPecas = calcularQuantidadeDePecas(lado, lado, jogadores);
+    int qtdDescartadas = calcularQuantidadeDeDescartes(lado, lado, jogadores);
 
-    Tabuleiro *tabuleiro = criarTabuleiro(linhas, colunas);
+    Tabuleiro *tabuleiro = criarTabuleiro(lado, lado);
 
     //se a criação falhou, avisa e encerra: não existe tabuleiro para usar
     if (tabuleiro == NULL) {
@@ -88,10 +114,10 @@ int main(void) {
     }
 
     //conta os vazios depois do ajuste acima, para o texto bater com o tabuleiro
-    int qtdVazias = linhas * colunas - qtdPecas * jogadores;
+    int qtdVazias = lado * lado - qtdPecas * jogadores;
     const char *plural = qtdVazias == 1 ? "peca" : "pecas";
 
-    printf("Para %d jogadores, %d linhas e %d colunas, teremos %d pecas p/ cada player e descartaremos %d %s\n", jogadores, linhas, colunas, qtdPecas, qtdVazias, plural);
+    printf("Para %d jogadores, num tabuleiro %dx%d, teremos %d pecas p/ cada player e descartaremos %d %s\n", jogadores, lado, lado, qtdPecas, qtdVazias, plural);
 
     distribuirPecas(tabuleiro, qtdPecas, jogadores);
     embaralha(tabuleiro, qtdPecas*jogadores);

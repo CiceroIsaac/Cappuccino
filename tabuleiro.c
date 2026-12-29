@@ -11,7 +11,8 @@ struct tabuleiro {
 Tabuleiro *criarTabuleiro(int linhas, int colunas) {
 
     //verificar se é possivel criar o tabuleiro atraves dos parametros da funcao
-    if (linhas <= 0 || colunas <= 0) {
+    //o jogo só aceita tabuleiro quadrado, então linhas e colunas têm que ser iguais
+    if (linhas <= 0 || linhas != colunas) {
         return NULL;
     }
 
